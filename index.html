@@ -1,0 +1,650 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>沈可涵 · Kehan Shen</title>
+<style>
+  /* ===== Reset & Base ===== */
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  html { scroll-behavior: smooth; scroll-padding-top: 72px; }
+  body {
+    font-family: 'Inter', 'Noto Sans SC', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    background: #f8fafc; color: #1e293b; line-height: 1.6; overflow-x: hidden;
+  }
+  :root {
+    --navy: #0f172a; --navy-light: #1e293b; --slate: #334155;
+    --accent: #0891b2; --accent-light: #06b6d4; --gold: #c9a96e;
+    --bg: #f8fafc; --card: #fff; --border: #e2e8f0;
+    --text: #1e293b; --text-muted: #64748b; --text-light: #94a3b8;
+    --radius: 12px; --shadow: 0 1px 3px rgba(0,0,0,.06), 0 4px 16px rgba(0,0,0,.04);
+  }
+
+  /* ===== Navbar ===== */
+  .navbar {
+    position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+    background: rgba(15,23,42,.92); backdrop-filter: blur(16px);
+    border-bottom: 1px solid rgba(255,255,255,.08);
+    padding: 0 2rem; height: 64px;
+    display: flex; align-items: center; justify-content: space-between;
+  }
+  .nav-logo { font-size: 1.25rem; font-weight: 700; color: #fff; letter-spacing: .02em; }
+  .nav-links { display: flex; align-items: center; gap: .5rem; list-style: none; }
+  .nav-links a {
+    color: #cbd5e1; text-decoration: none; font-size: .875rem; font-weight: 500;
+    padding: .4rem .75rem; border-radius: 8px; transition: all .2s;
+  }
+  .nav-links a:hover, .nav-links a.active { color: #fff; background: rgba(255,255,255,.1); }
+  .lang-toggle {
+    margin-left: .75rem; padding: .4rem .8rem;
+    border: 1px solid rgba(255,255,255,.2); border-radius: 20px;
+    background: transparent; color: #fff; cursor: pointer;
+    font-size: .8rem; font-weight: 600; transition: all .2s;
+  }
+  .lang-toggle:hover { background: rgba(255,255,255,.12); }
+  .mobile-menu-btn {
+    display: none; background: none; border: none; color: #fff; font-size: 1.5rem; cursor: pointer;
+  }
+  @media (max-width: 768px) {
+    .nav-links { display: none; }
+    .nav-links.open {
+      display: flex; flex-direction: column;
+      position: absolute; top: 64px; left: 0; right: 0;
+      background: rgba(15,23,42,.98); padding: 1rem 2rem 2rem;
+      border-bottom: 1px solid rgba(255,255,255,.08);
+    }
+    .mobile-menu-btn { display: block; }
+    .lang-toggle { margin-left: 0; }
+  }
+
+  /* ===== Section Common ===== */
+  section { padding: 5rem 2rem; }
+  .container { max-width: 960px; margin: 0 auto; }
+  .section-tag {
+    display: inline-block; font-size: .75rem; font-weight: 700; letter-spacing: .08em;
+    color: var(--accent); text-transform: uppercase; margin-bottom: .5rem;
+  }
+  .section-title { font-size: 2rem; font-weight: 800; color: var(--navy); margin-bottom: 2.5rem; }
+  @media (max-width: 640px) { section { padding: 3rem 1rem; } .section-title { font-size: 1.5rem; } }
+
+  /* ===== Hero ===== */
+  .hero {
+    min-height: 100vh; display: flex; align-items: center;
+    background: linear-gradient(135deg, #0f172a 0%, #1e3a5f 40%, #0f2847 100%);
+    position: relative; overflow: hidden;
+  }
+  .hero::before {
+    content: ''; position: absolute; top: -50%; right: -20%;
+    width: 600px; height: 600px;
+    background: radial-gradient(circle, rgba(8,145,178,.15) 0%, transparent 70%);
+    border-radius: 50%;
+  }
+  .hero::after {
+    content: ''; position: absolute; bottom: -20%; left: -10%;
+    width: 400px; height: 400px;
+    background: radial-gradient(circle, rgba(201,169,110,.1) 0%, transparent 70%);
+    border-radius: 50%;
+  }
+  .hero .container { position: relative; z-index: 1; }
+  .hero h1 { font-size: 3.5rem; font-weight: 900; color: #fff; letter-spacing: .04em; margin-bottom: .5rem; }
+  .hero .subtitle { font-size: 1.2rem; color: #94a3b8; font-weight: 400; margin-bottom: 1.5rem; }
+  .hero .contact-row { display: flex; flex-wrap: wrap; gap: 1.5rem; margin-bottom: 2rem; }
+  .hero .contact-item { color: #cbd5e1; font-size: .9rem; display: flex; align-items: center; gap: .4rem; }
+  .hero .contact-item .icon { font-size: 1rem; }
+  .hero .quick-stats { display: flex; gap: 2rem; flex-wrap: wrap; }
+  .hero .stat { text-align: center; }
+  .hero .stat-num { font-size: 2rem; font-weight: 800; color: var(--accent-light); }
+  .hero .stat-label { font-size: .8rem; color: #94a3b8; }
+  .hero .scroll-hint {
+    position: absolute; bottom: 2rem; left: 50%; transform: translateX(-50%);
+    color: #64748b; font-size: .8rem; animation: bounce 2s infinite;
+  }
+  @keyframes bounce { 0%,100%{transform:translateX(-50%) translateY(0)}50%{transform:translateX(-50%) translateY(-8px)} }
+  @media (max-width: 640px) {
+    .hero h1 { font-size: 2.2rem; }
+    .hero .quick-stats { gap: 1rem; }
+    .hero .stat-num { font-size: 1.4rem; }
+  }
+
+  /* ===== Cards ===== */
+  .card {
+    background: var(--card); border-radius: var(--radius); padding: 1.75rem;
+    box-shadow: var(--shadow); border: 1px solid var(--border);
+    margin-bottom: 1.25rem; transition: box-shadow .2s;
+  }
+  .card:hover { box-shadow: 0 4px 24px rgba(0,0,0,.08); }
+
+  .card-header { display: flex; justify-content: space-between; align-items: flex-start; flex-wrap: wrap; gap: .5rem; margin-bottom: .75rem; }
+  .card-title { font-size: 1.1rem; font-weight: 700; color: var(--navy); }
+  .card-subtitle { font-size: .85rem; color: var(--text-muted); font-weight: 500; }
+  .card-meta { display: flex; gap: 1rem; flex-wrap: wrap; font-size: .8rem; color: var(--text-muted); margin-bottom: .75rem; }
+  .card-meta .location { color: var(--accent); font-weight: 600; }
+  .card-body { font-size: .9rem; color: var(--slate); }
+  .card-body ul { padding-left: 1.25rem; }
+  .card-body li { margin-bottom: .35rem; }
+  .card-body li::marker { color: var(--accent-light); }
+  .tag {
+    display: inline-block; font-size: .7rem; font-weight: 700; padding: .2rem .6rem;
+    border-radius: 4px; background: #e0f2fe; color: #0369a1; margin-right: .35rem; margin-bottom: .25rem;
+  }
+  .tag.gold { background: #fef9c3; color: #854d0e; }
+
+  /* ===== Timeline ===== */
+  .timeline { position: relative; padding-left: 2rem; }
+  .timeline::before {
+    content: ''; position: absolute; left: 0; top: 0; bottom: 0;
+    width: 2px; background: var(--border);
+  }
+  .timeline .card { position: relative; }
+  .timeline .card::before {
+    content: ''; position: absolute; left: -2.35rem; top: 1.75rem;
+    width: 10px; height: 10px; border-radius: 50%;
+    background: var(--accent); border: 2px solid #fff;
+    box-shadow: 0 0 0 2px var(--accent);
+  }
+
+  /* ===== Skills Grid ===== */
+  .skills-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 1.25rem; }
+  .skill-category { font-size: .85rem; font-weight: 700; color: var(--navy); margin-bottom: .75rem; }
+  .skill-tags { display: flex; flex-wrap: wrap; gap: .4rem; }
+
+  /* ===== Education ===== */
+  .edu-courses { margin-top: .5rem; }
+  .edu-courses .courses-title { font-size: .8rem; font-weight: 700; color: var(--text-muted); margin-bottom: .3rem; }
+  .edu-courses .course-list { font-size: .8rem; color: var(--slate); line-height: 1.7; }
+
+  /* ===== Awards Grid ===== */
+  .awards-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 1rem; }
+  .award-card { text-align: center; padding: 1.5rem; }
+  .award-card .award-icon { font-size: 2rem; margin-bottom: .5rem; }
+  .award-card .award-name { font-weight: 700; font-size: .95rem; margin-bottom: .25rem; }
+  .award-card .award-detail { font-size: .8rem; color: var(--text-muted); }
+
+  /* ===== Footer ===== */
+  footer {
+    background: var(--navy); color: #94a3b8; text-align: center;
+    padding: 2rem; font-size: .8rem;
+  }
+  footer a { color: var(--accent-light); text-decoration: none; }
+
+  /* ===== Utility ===== */
+  .lang-en, .lang-zh { display: none; }
+  html[lang="zh-CN"] .lang-zh { display: inline; }
+  html[lang="zh-CN"] .lang-zh.block { display: block; }
+  html[lang="zh-CN"] .lang-zh.flex { display: flex; }
+  html[lang="zh-CN"] .lang-zh.grid { display: grid; }
+  html[lang="en"] .lang-en { display: inline; }
+  html[lang="en"] .lang-en.block { display: block; }
+  html[lang="en"] .lang-en.flex { display: flex; }
+  html[lang="en"] .lang-en.grid { display: grid; }
+</style>
+</head>
+<body>
+
+<!-- ===== Navbar ===== -->
+<nav class="navbar" id="navbar">
+  <div class="nav-logo">Kehan Shen</div>
+  <button class="mobile-menu-btn" id="mobileMenuBtn" aria-label="Menu">&#9776;</button>
+  <ul class="nav-links" id="navLinks">
+    <li><a href="#education" data-section="education" class="lang-zh">教育</a><a href="#education" data-section="education" class="lang-en">Education</a></li>
+    <li><a href="#internship" data-section="internship" class="lang-zh">实习</a><a href="#internship" data-section="internship" class="lang-en">Work</a></li>
+    <li><a href="#competitions" data-section="competitions" class="lang-zh">比赛</a><a href="#competitions" data-section="competitions" class="lang-en">Competitions</a></li>
+    <li><a href="#research" data-section="research" class="lang-zh">科研</a><a href="#research" data-section="research" class="lang-en">Research</a></li>
+    <li><a href="#campus" data-section="campus" class="lang-zh">校园</a><a href="#campus" data-section="campus" class="lang-en">Campus</a></li>
+    <li><a href="#skills" data-section="skills" class="lang-zh">技能</a><a href="#skills" data-section="skills" class="lang-en">Skills</a></li>
+    <li><button class="lang-toggle" id="langToggle" aria-label="Switch language">中文 / EN</button></li>
+  </ul>
+</nav>
+
+<!-- ===== Hero ===== -->
+<section class="hero" id="hero">
+  <div class="container">
+    <h1><span class="lang-zh">沈可涵</span><span class="lang-en">Kehan Shen</span></h1>
+    <p class="subtitle lang-zh">金融工程（量化金融） · 香港中文大学（深圳）</p>
+    <p class="subtitle lang-en">Financial Engineering (Quantitative Finance) · CUHK(SZ)</p>
+    <div class="contact-row">
+      <span class="contact-item"><span class="icon">&#9993;</span> kehan_shen_2005@163.com</span>
+      <span class="contact-item"><span class="icon">&#9742;</span> +86 15968127871</span>
+      <span class="contact-item"><span class="icon">&#127968;</span> <span class="lang-zh">深圳 / 上海</span><span class="lang-en">Shenzhen / Shanghai</span></span>
+    </div>
+    <div class="quick-stats">
+      <div class="stat"><div class="stat-num">4</div><div class="stat-label lang-zh">量化实习经历</div><div class="stat-label lang-en">Quant Internships</div></div>
+      <div class="stat"><div class="stat-num">5+</div><div class="stat-label lang-zh">竞赛获奖</div><div class="stat-label lang-en">Competition Awards</div></div>
+      <div class="stat"><div class="stat-num">IC 0.043+</div><div class="stat-label lang-zh">核心因子表现</div><div class="stat-label lang-en">Core Factor IC</div></div>
+    </div>
+  </div>
+  <div class="scroll-hint lang-zh">&#8595; 向下滚动</div>
+  <div class="scroll-hint lang-en">&#8595; Scroll Down</div>
+</section>
+
+<!-- ===== Education ===== -->
+<section id="education">
+  <div class="container">
+    <span class="section-tag lang-zh">教育经历</span>
+    <span class="section-tag lang-en">Education</span>
+    <h2 class="section-title lang-zh">教育背景</h2>
+    <h2 class="section-title lang-en">Education</h2>
+
+    <div class="timeline">
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <div class="card-title lang-zh">香港中文大学（深圳）</div>
+            <div class="card-title lang-en">The Chinese University of Hong Kong (Shenzhen)</div>
+            <div class="card-subtitle lang-zh">金融工程（量化金融），学士</div>
+            <div class="card-subtitle lang-en">Bachelor of Financial Engineering (Quantitative Finance)</div>
+            <div class="card-meta"><span class="location">2023.09 – <span class="lang-zh">至今</span><span class="lang-en">Present</span></span></div>
+          </div>
+        </div>
+        <div class="edu-courses">
+          <div class="courses-title lang-zh">核心课程</div>
+          <div class="courses-title lang-en">Core Courses</div>
+          <div class="course-list lang-zh">微积分、线性代数、概率论与数理统计、常微分方程、随机过程、最优化、数学建模、计量经济学、微观经济学、宏观经济学、公司金融学、投资组合分析与管理、Python（中级）、数据结构、机器学习</div>
+          <div class="course-list lang-en">Calculus, Linear Algebra, Probability & Statistics, ODE, Stochastic Processes, Optimization, Mathematical Modeling, Econometrics, Microeconomics, Macroeconomics, Corporate Finance, Portfolio Analysis & Management, Python (Intermediate), Data Structures, Machine Learning</div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <div class="card-title lang-zh">加利福尼亚大学伯克利分校 · 哈斯商学院</div>
+            <div class="card-title lang-en">UC Berkeley · Haas School of Business</div>
+            <div class="card-subtitle lang-zh">暑期交流项目</div>
+            <div class="card-subtitle lang-en">Summer Exchange Program</div>
+            <div class="card-meta"><span class="location">2025.06 – 2025.08</span></div>
+          </div>
+        </div>
+        <div class="edu-courses">
+          <div class="courses-title lang-zh">核心课程</div>
+          <div class="courses-title lang-en">Core Courses</div>
+          <div class="course-list lang-zh">行为金融学（A range）、公司金融学（A range）</div>
+          <div class="course-list lang-en">Behavioral Finance (A range), Corporate Finance (A range)</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===== Internship ===== -->
+<section id="internship" style="background:#f1f5f9;">
+  <div class="container">
+    <span class="section-tag lang-zh">实习经历</span>
+    <span class="section-tag lang-en">Experience</span>
+    <h2 class="section-title lang-zh">工作经历</h2>
+    <h2 class="section-title lang-en">Work Experience</h2>
+
+    <div class="timeline">
+
+      <!-- Anxian -->
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <div class="card-title lang-zh">北京安贤私募基金管理有限公司</div>
+            <div class="card-title lang-en">Beijing Anxian Private Fund Management Co., Ltd.</div>
+            <div class="card-subtitle lang-zh">量化研究员实习生</div>
+            <div class="card-subtitle lang-en">Quantitative Research Intern</div>
+          </div>
+          <div class="card-meta" style="text-align:right;"><span class="location lang-zh">上海</span><span class="location lang-en">Shanghai</span><br>2025.12 – 2026.02</div>
+        </div>
+        <div class="card-body">
+          <ul class="lang-zh">
+            <li>基于A股Level-2数据（Order/Trade/Snapshot）开展市场微观结构因子研究，预测不同时间点至次日的股票截面超额收益</li>
+            <li>从Cancel Impact、Cancel Spread等角度刻画撤单对股价的冲击路径，构建并优化因子，显著提升因子稳定性和回测效果</li>
+            <li>在727个交易日样本上系统回测，核心单因子IC达0.043+（t-stat≈17），系列因子IC达到0.02+（t-stat>10）</li>
+            <li>基于Python构建数据清洗、特征构造、标准化处理、回测框架搭建的全套高频因子框架</li>
+          </ul>
+          <ul class="lang-en">
+            <li>Conducted market microstructure factor research using A-share Level-2 data (Order/Trade/Snapshot), predicting cross-sectional excess returns from intraday to next trading day</li>
+            <li>Developed cancellation-based factors (Cancel Impact, Cancel Spread), identifying price impact mechanisms and improving factor robustness</li>
+            <li>Systematic backtesting over 727 trading days: core single-factor IC > 0.043 (t-stat ≈ 17), factor series IC > 0.02 (t-stat > 10)</li>
+            <li>Built complete high-frequency factor framework in Python: data cleaning, feature engineering, standardization, backtesting</li>
+          </ul>
+        </div>
+      </div>
+
+      <!-- Guolian -->
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <div class="card-title lang-zh">国联&民生证券</div>
+            <div class="card-title lang-en">Guolian & Minsheng Securities</div>
+            <div class="card-subtitle lang-zh">金工组，量化研究员助理</div>
+            <div class="card-subtitle lang-en">Quantitative Research Assistant</div>
+          </div>
+          <div class="card-meta" style="text-align:right;"><span class="location lang-zh">上海</span><span class="location lang-en">Shanghai</span><br>2025.04 – 2025.06</div>
+        </div>
+        <div class="card-body">
+          <ul class="lang-zh">
+            <li><strong>择时策略：</strong>开发多版本量价择时策略（统计反转、价量共振、订单流失衡），结合RSI、ATR、布林带优化信号质量与换手效率；构建ofi、taker_ratio等高频因子，结合分位数动态门限优化交易执行</li>
+            <li><strong>特征筛选：</strong>构建基于GRU的可解释性特征筛选框架，融合Saliency Map、Permutation Importance，剔除"高敏感负贡献"因子；特征数由68缩减至52，Test MSE降至0.1279，IC提升0.0102；设计Saliency分解与双重加权机制，开发"训练–解释–筛选–再训练–回测"自动化闭环</li>
+          </ul>
+          <ul class="lang-en">
+            <li><strong>Market Timing:</strong> Developed multi-version timing strategies (statistical reversals, price-volume resonance, order flow imbalance) optimized with RSI, ATR, Bollinger Bands; built OFI, taker_ratio high-frequency factors with quantile dynamic thresholds</li>
+            <li><strong>Feature Selection:</strong> Built GRU-based interpretable feature selection framework with Saliency Map & Permutation Importance; reduced features from 68 to 52, Test MSE to 0.1279, IC improved 0.0102; designed automated train-explain-select-retrain-backtest pipeline</li>
+          </ul>
+        </div>
+      </div>
+
+      <!-- Guotai Haitong -->
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <div class="card-title lang-zh">国泰海通</div>
+            <div class="card-title lang-en">Guotai Haitong Securities</div>
+            <div class="card-subtitle lang-zh">金工组，量化研究员</div>
+            <div class="card-subtitle lang-en">Quantitative Researcher</div>
+          </div>
+          <div class="card-meta" style="text-align:right;"><span class="location lang-zh">远程</span><span class="location lang-en">Remote</span><br>2024.04 – 2025.06</div>
+        </div>
+        <div class="card-body">
+          <ul class="lang-zh">
+            <li>开发迭代多版本因子模型（VER1–VER22），融合MLP、LGBM、LSTM等架构，多指标评估选股效果</li>
+            <li>自研排序损失函数（Sampled Pairwise Loss），推动回归向排序转化，基础MLP模型IC提升至0.088</li>
+          </ul>
+          <ul class="lang-en">
+            <li>Developed and iterated multi-version factor models (VER1–VER22) combining MLP, LGBM, LSTM, with multi-metric stock selection evaluation</li>
+            <li>Developed custom ranking loss (Sampled Pairwise Loss), shifting from regression to ranking; MLP model IC improved to 0.088</li>
+          </ul>
+        </div>
+      </div>
+
+      <!-- Haitong -->
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <div class="card-title lang-zh">海通证券股份有限公司（浙江分公司）</div>
+            <div class="card-title lang-en">Haitong Securities Co., Ltd. (Zhejiang Branch)</div>
+            <div class="card-subtitle lang-zh">投行部，实习生</div>
+            <div class="card-subtitle lang-en">Investment Banking Intern</div>
+          </div>
+          <div class="card-meta" style="text-align:right;"><span class="location lang-zh">杭州</span><span class="location lang-en">Hangzhou</span><br>2024.07 – 2024.08</div>
+        </div>
+        <div class="card-body">
+          <ul class="lang-zh">
+            <li>评估目标公司核心技术及上市材料真实性，确认符合科创板要求后制定融资计划</li>
+            <li>使用Wind、同花顺等平台与Canvas、PowerPoint等工具制作20页投资推介书</li>
+          </ul>
+          <ul class="lang-en">
+            <li>Evaluated core technology and IPO material authenticity; confirmed STAR Market compliance and formulated financing plans</li>
+            <li>Created 20-page investment pitchbook using Wind, Tonghuashun, Canvas, and PowerPoint</li>
+          </ul>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<!-- ===== Competitions ===== -->
+<section id="competitions">
+  <div class="container">
+    <span class="section-tag lang-zh">比赛经历</span>
+    <span class="section-tag lang-en">Competitions</span>
+    <h2 class="section-title lang-zh">竞赛获奖</h2>
+    <h2 class="section-title lang-en">Competitions & Awards</h2>
+
+    <div class="awards-grid">
+      <div class="card award-card">
+        <div class="award-icon">&#127942;</div>
+        <div class="award-name lang-zh">欧莱雅Brandstorm 中国大陆赛区冠军 / 全球五十强</div>
+        <div class="award-name lang-en">L'Oréal Brandstorm — China Mainland Champion / Top 50 Global</div>
+        <div class="award-detail">2025</div>
+        <span class="tag gold lang-zh">营销策略负责人</span>
+        <span class="tag gold lang-en">Marketing Strategy Lead</span>
+      </div>
+      <div class="card award-card">
+        <div class="award-icon">&#127942;</div>
+        <div class="award-name lang-zh">美国大学生数学建模竞赛 M奖</div>
+        <div class="award-name lang-en">MCM — Meritorious Award</div>
+        <div class="award-detail">2025</div>
+        <span class="tag lang-zh">建模与论文手</span>
+        <span class="tag lang-en">Modeler & Writer</span>
+      </div>
+      <div class="card award-card">
+        <div class="award-icon">&#127942;</div>
+        <div class="award-name lang-zh">"良文杯"统计建模与AI预测挑战赛 初赛Top15</div>
+        <div class="award-name lang-en">"Liang Wen Cup" Statistical Modeling & AI Challenge — Top 15</div>
+        <div class="award-detail">2025</div>
+        <span class="tag lang-zh">组员</span>
+        <span class="tag lang-en">Team Member</span>
+      </div>
+      <div class="card award-card">
+        <div class="award-icon">&#127942;</div>
+        <div class="award-name lang-zh">AI For Science 科技竞赛（大湾区）二等奖</div>
+        <div class="award-name lang-en">AI For Science Competition (Greater Bay Area) — 2nd Place</div>
+        <div class="award-detail">2024</div>
+        <span class="tag lang-zh">建模与论文手</span>
+        <span class="tag lang-en">Modeler & Writer</span>
+      </div>
+      <div class="card award-card">
+        <div class="award-icon">&#127942;</div>
+        <div class="award-name lang-zh">全国大学生数学建模竞赛 广东赛区三等奖</div>
+        <div class="award-name lang-en">National Mathematical Modeling Competition — Guangdong 3rd Prize</div>
+        <div class="award-detail">2024</div>
+        <span class="tag lang-zh">建模与编程手</span>
+        <span class="tag lang-en">Modeler & Programmer</span>
+      </div>
+      <div class="card award-card">
+        <div class="award-icon">&#129353;</div>
+        <div class="award-name lang-zh">World Quant Challenge 铜牌</div>
+        <div class="award-name lang-en">World Quant Challenge — Bronze Medal</div>
+        <div class="award-detail"></div>
+      </div>
+    </div>
+
+    <!-- Competition details -->
+    <div style="margin-top:2rem;">
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title lang-zh">"良文杯" — 《基于滑动窗口的股票数据多标签分类预测系统》</div>
+          <div class="card-title lang-en">"Liang Wen Cup" — Multi-Label Classification Prediction System</div>
+        </div>
+        <div class="card-body">
+          <ul class="lang-zh">
+            <li>构建面向金融任务的Directional Penalty Loss，有效降低方向性误判率</li>
+            <li>构建主分类器与趋势分支融合结构，引入可训练权重动态调整分支贡献；非平稳行情阶段（波动率top 20%），上涨/下跌类F1-score提升5.2%/4.6%</li>
+          </ul>
+          <ul class="lang-en">
+            <li>Built Directional Penalty Loss for financial tasks, reducing directional misjudgment rates</li>
+            <li>Developed dual-branch output structure with trainable weights; improved F1-scores by 5.2%/4.6% during non-stationary market phases (volatility top 20%)</li>
+          </ul>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title lang-zh">AI For Science — 《基于LightGBM和FinBERT的沪深300股价短期预测》</div>
+          <div class="card-title lang-en">AI For Science — CSI 300 Prediction Using LightGBM & FinBERT</div>
+        </div>
+        <div class="card-body">
+          <ul class="lang-zh">
+            <li>完成多源数据清洗、因子筛选与FinBERT融合，对新闻等非结构化数据进行情感分析，增强结构化与非结构化数据集成</li>
+          </ul>
+          <ul class="lang-en">
+            <li>Multi-source data cleaning, factor selection & FinBERT integration for sentiment analysis of unstructured news data</li>
+          </ul>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title lang-zh">欧莱雅Brandstorm — "men力出击，型格觉醒"营销策划案</div>
+          <div class="card-title lang-en">L'Oréal Brandstorm — Marketing Plan</div>
+        </div>
+        <div class="card-body">
+          <ul class="lang-zh">
+            <li>担任营销策略负责人，主责撰写市场调研、产品设计、营销策划内容；中国大陆赛区冠军 / 全球五十强</li>
+          </ul>
+          <ul class="lang-en">
+            <li>Marketing strategy lead, responsible for market research, product design & marketing planning; China Mainland Champion / Top 50 Global</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===== Research ===== -->
+<section id="research" style="background:#f1f5f9;">
+  <div class="container">
+    <span class="section-tag lang-zh">科研经历</span>
+    <span class="section-tag lang-en">Research</span>
+    <h2 class="section-title lang-zh">研究经历</h2>
+    <h2 class="section-title lang-en">Research Experience</h2>
+
+    <div class="card">
+      <div class="card-header">
+        <div>
+          <div class="card-title">Factorsim（因子2组）</div>
+          <div class="card-subtitle lang-zh">组员</div>
+          <div class="card-subtitle lang-en">Member</div>
+        </div>
+        <div class="card-meta" style="text-align:right;">2024.10 – <span class="lang-zh">至今</span><span class="lang-en">Present</span></div>
+      </div>
+      <div class="card-body">
+        <ul class="lang-zh">
+          <li><strong>因子构建：</strong>基于日频量价数据，针对A股全体股票，开发结合低波动率、收益率与小单成交特征的复合因子，实现IC稳定在0.025以上</li>
+          <li><strong>回测与优化：</strong>在多轮回测中通过因子分层和IC分析优化因子表现，确保IC、分层alpha等指标稳定</li>
+        </ul>
+        <ul class="lang-en">
+          <li><strong>Factor Construction:</strong> Developed composite factors combining low volatility, returns & small transaction features for A-share stocks, achieving stable IC above 0.025</li>
+          <li><strong>Backtesting & Optimization:</strong> Optimized factor performance through multi-round backtesting, factor stratification & IC analysis</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===== Campus ===== -->
+<section id="campus">
+  <div class="container">
+    <span class="section-tag lang-zh">校园经历</span>
+    <span class="section-tag lang-en">Campus</span>
+    <h2 class="section-title lang-zh">校园活动</h2>
+    <h2 class="section-title lang-en">Campus Involvement</h2>
+
+    <div class="skills-grid">
+      <div class="card" style="text-align:center;">
+        <div style="font-size:2rem;margin-bottom:.5rem;">&#127891;</div>
+        <div class="card-title lang-zh">金融工程学会</div>
+        <div class="card-title lang-en">Financial Engineering Society</div>
+        <div class="card-subtitle lang-zh">副社长</div>
+        <div class="card-subtitle lang-en">Vice President</div>
+        <div class="card-meta" style="justify-content:center;">2024.09 – <span class="lang-zh">至今</span><span class="lang-en">Present</span></div>
+      </div>
+      <div class="card" style="text-align:center;">
+        <div style="font-size:2rem;margin-bottom:.5rem;">&#127908;</div>
+        <div class="card-title">TEDxCUHKSZ</div>
+        <div class="card-subtitle lang-zh">策划部副部长</div>
+        <div class="card-subtitle lang-en">Vice Director of Planning</div>
+        <div class="card-meta" style="justify-content:center;">2023.09 – 2025.09</div>
+      </div>
+      <div class="card" style="text-align:center;">
+        <div style="font-size:2rem;margin-bottom:.5rem;">&#128218;</div>
+        <div class="card-title lang-zh">求索小组（数学）</div>
+        <div class="card-title lang-en">Qiusuo Group (Mathematics)</div>
+        <div class="card-subtitle lang-zh">负责人</div>
+        <div class="card-subtitle lang-en">Founder</div>
+        <div class="card-meta" style="justify-content:center;">2023.09 – 2025.09</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===== Skills ===== -->
+<section id="skills" style="background:#f1f5f9;">
+  <div class="container">
+    <span class="section-tag lang-zh">技能</span>
+    <span class="section-tag lang-en">Skills</span>
+    <h2 class="section-title lang-zh">技能 & 证书</h2>
+    <h2 class="section-title lang-en">Skills & Certifications</h2>
+
+    <div class="skills-grid">
+      <div class="card">
+        <div class="skill-category lang-zh">编程语言</div>
+        <div class="skill-category lang-en">Programming Languages</div>
+        <div class="skill-tags">
+          <span class="tag">Python</span><span class="tag">R</span><span class="tag">Stata</span>
+          <span class="tag">Pandas</span><span class="tag">NumPy</span><span class="tag">Scikit-learn</span>
+          <span class="tag">PyTorch</span><span class="tag">Optuna</span><span class="tag">SciPy</span>
+        </div>
+      </div>
+      <div class="card">
+        <div class="skill-category lang-zh">模型 / 算法</div>
+        <div class="skill-category lang-en">Models & Algorithms</div>
+        <div class="skill-tags">
+          <span class="tag">Regression</span><span class="tag">ARIMA</span><span class="tag">LSTM</span>
+          <span class="tag">Random Forest</span><span class="tag">SVM</span><span class="tag">XGBoost</span>
+          <span class="tag">LightGBM</span><span class="tag">CatBoost</span><span class="tag">MLP</span>
+          <span class="tag">GRU</span><span class="tag">Logit</span><span class="tag">Panel Data</span>
+        </div>
+      </div>
+      <div class="card">
+        <div class="skill-category lang-zh">工具 & 平台</div>
+        <div class="skill-category lang-en">Tools & Platforms</div>
+        <div class="skill-tags">
+          <span class="tag">Wind</span><span class="tag">同花顺</span><span class="tag">PowerPoint</span>
+          <span class="tag">Canvas</span><span class="tag">Adobe InDesign</span>
+        </div>
+      </div>
+      <div class="card">
+        <div class="skill-category lang-zh">奖牌</div>
+        <div class="skill-category lang-en">Awards</div>
+        <div class="skill-tags">
+          <span class="tag gold">World Quant Challenge Bronze</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===== Footer ===== -->
+<footer>
+  <p>&copy; 2025 Kehan Shen &nbsp;|&nbsp; Built with pure HTML/CSS/JS</p>
+  <p style="margin-top:.25rem;">kehan_shen_2005@163.com &nbsp;|&nbsp; 123090483@link.cuhk.edu.cn</p>
+</footer>
+
+<script>
+(function() {
+  const html = document.documentElement;
+  const langToggle = document.getElementById('langToggle');
+  const mobileBtn = document.getElementById('mobileMenuBtn');
+  const navLinks = document.getElementById('navLinks');
+
+  // Language toggle
+  let currentLang = 'zh-CN';
+  html.lang = currentLang;
+
+  langToggle.addEventListener('click', function() {
+    currentLang = currentLang === 'zh-CN' ? 'en' : 'zh-CN';
+    html.lang = currentLang;
+  });
+
+  // Mobile menu
+  mobileBtn.addEventListener('click', function() {
+    navLinks.classList.toggle('open');
+  });
+
+  // Close mobile menu on link click
+  navLinks.querySelectorAll('a').forEach(link => {
+    link.addEventListener('click', () => navLinks.classList.remove('open'));
+  });
+
+  // Active nav highlight on scroll
+  const sections = [];
+  document.querySelectorAll('section[id]').forEach(s => sections.push(s));
+
+  function updateActiveNav() {
+    const scrollY = window.scrollY + 100;
+    let current = '';
+    sections.forEach(s => {
+      if (scrollY >= s.offsetTop) current = s.id;
+    });
+    document.querySelectorAll('.nav-links a').forEach(a => {
+      a.classList.toggle('active', a.dataset.section === current);
+    });
+  }
+  window.addEventListener('scroll', updateActiveNav, { passive: true });
+})();
+</script>
+
+</body>
+</html>
